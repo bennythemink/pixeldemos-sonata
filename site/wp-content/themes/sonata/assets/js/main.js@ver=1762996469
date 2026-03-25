@@ -1,0 +1,700 @@
+
+(function ($, root, undefined) {
+
+	$(function () {
+
+		'use strict';
+
+		$("main").fitVids();
+
+		Fancybox.defaults.autoFocus = false;
+
+		AOS.init({
+			duration: 1000,
+			easing: 'ease'
+		});
+
+		// mobile menu
+		$('.nav-icon--menu').click(function(e){
+			const targetElement = document.querySelector("header .nav");
+			e.preventDefault();
+
+			if ($('body').hasClass('menu-open')){
+				$("body").removeClass("menu-open");
+				$(".nav-icon--menu").removeClass("open");
+				bodyScrollLock.enableBodyScroll(targetElement);
+			} else {
+				$("body").addClass("menu-open");
+				$(".nav-icon--menu").addClass("open");
+				bodyScrollLock.disableBodyScroll(targetElement);
+			}
+		});
+
+		// Show / Hide Header on on scroll
+		var didScroll;
+		var lastScrollTop = 0;
+		var delta = 5;
+		var navbarHeight = $('header').outerHeight();
+
+		$(window).scroll(function(){
+			didScroll = true;
+		});
+
+		setInterval(function() {
+			if (didScroll) {
+				hasScrolled();
+				didScroll = false;
+			}
+		}, 250);
+
+		function hasScrolled() {
+			// var st = $(this).scrollTop(); // doesn't work with use strict?
+			var st = document.documentElement.scrollTop;
+
+			// Make sure they scroll more than delta
+			if(Math.abs(lastScrollTop - st) <= delta)
+				return;
+
+			if (st > lastScrollTop && st > navbarHeight){
+				// Scroll Down
+				$('header').addClass('nav-up');
+			} else {
+				// Scroll Up
+				if(st + $(window).height() < $(document).height()) {
+					$('header').removeClass('nav-up');
+				}
+			}
+			lastScrollTop = st;
+		}
+
+		// hero slider
+		var swiperHero = new Swiper('.swiper-hero', {
+			spaceBetween: 0,
+			watchOverflow: true,
+			pagination: {
+				el: '.swiper-hero .swiper-pagination',
+				type: 'bullets',
+				clickable: true,
+			},
+		});
+
+		// featured products slider
+
+		var swiperFeaturedProductsDesktop = new Swiper('.swiper-featured-products-desktop', {
+			// cssMode: true,
+			effect: 'fade',
+			fadeEffect: {
+				crossFade: true,
+			},
+            speed: 750,
+            // effect: "creative",
+            // creativeEffect: {
+            //     prev: {
+            //         shadow: false,
+            //         translate: [0, 0, -400],
+            //         opacity: 0,
+            //     },
+            //     next: {
+            //         translate: ["100%", 0, 0],
+            //         opacity: 1,
+            //     },
+            // },
+			watchOverflow: true,
+			slidesPerView: 1,
+			spaceBetween: 0,
+			navigation: {
+				nextEl: '.swiper-featured-products-desktop .swiper-button-next',
+				prevEl: '.swiper-featured-products-desktop .swiper-button-prev',
+			},
+		});
+
+		// featured products slider
+		var swiperFeaturedProductsMobile = new Swiper('.swiper-featured-products-mobile', {
+			cssMode: true,
+			watchOverflow: true,
+			slidesPerView: 1.1,
+			spaceBetween: 10,
+			centeredSlides: true,
+			navigation: {
+				nextEl: '.swiper-featured-products-mobile .swiper-button-next',
+				prevEl: '.swiper-featured-products-mobile .swiper-button-prev',
+			},
+			pagination: {
+				el: '.swiper-featured-products-mobile .swiper-pagination',
+				type: 'bullets',
+				clickable: true,
+			},
+		});
+
+		// gallery slider
+		var swiperGalleryTop = new Swiper('.swiper-gallery-top', {
+			// cssMode: true,
+			direction: 'horizontal',
+			loop: true,
+			slidesPerView: 'auto',
+			centerInsufficientSlides: true,
+            navigation: {
+				nextEl: '.swiper-gallery-top .swiper-button-next',
+				prevEl: '.swiper-gallery-top .swiper-button-prev',
+			},
+			// pagination: {
+			// 	el: '.swiper-gallery .swiper-pagination',
+			// 	type: 'bullets',
+			// 	clickable: true,
+			// },
+			watchOverflow: true,
+			speed: 500,
+			spaceBetween: 10,
+			freeMode: {
+				enabled: true,
+				sticky: true,
+			},
+			breakpoints: {
+				// when window width is >= 768px
+				768: {
+				  spaceBetween: 30,
+				},
+			}
+		});
+        // load gallery from last slide - simulate first click to got go to end
+        if ( $('.swiper-gallery-top').length ) {
+            $('.swiper-gallery-top .swiper-button-prev').trigger('click');
+        }
+
+        var swiperGalleryBottom = new Swiper('.swiper-gallery-bottom', {
+			// cssMode: true,
+			direction: 'horizontal',
+			loop: true,
+			slidesPerView: 'auto',
+			centerInsufficientSlides: true,
+            navigation: {
+				nextEl: '.swiper-gallery-bottom .swiper-button-next',
+				prevEl: '.swiper-gallery-bottom .swiper-button-prev',
+			},
+			pagination: {
+				el: '.swiper-gallery-bottom .swiper-pagination',
+				type: 'bullets',
+				clickable: true,
+			},
+			watchOverflow: true,
+			speed: 500,
+			spaceBetween: 10,
+			freeMode: {
+				enabled: true,
+				sticky: true,
+			},
+			breakpoints: {
+				// when window width is >= 768px
+				768: {
+				  spaceBetween: 30,
+				},
+			}
+		});
+
+		// related products slider
+		var swiperRelatedProducts = new Swiper('.swiper-related-products', {
+			// cssMode: true,
+			direction: 'horizontal',
+			loop: false,
+			slidesPerView: 1.1,
+			centerInsufficientSlides: false,
+			watchOverflow: true,
+			speed: 500,
+			spaceBetween: 10,
+			centeredSlides: true,
+			navigation: {
+				nextEl: '.section__products--related .swiper-button-next',
+				prevEl: '.section__products--related .swiper-button-prev',
+			},
+			pagination: {
+				el: '.section__products--related .swiper-pagination',
+				type: 'bullets',
+				clickable: true,
+			},
+			freeMode: {
+				enabled: true,
+				sticky: true,
+			},
+			breakpoints: {
+				// when window width is >= 768px
+				768: {
+				  slidesPerView: 'auto',
+				  spaceBetween: 10,
+				  centeredSlides: false,
+				},
+			}
+		});
+
+	});
+
+    // auto height for textarea on contact form
+    const growers = document.querySelectorAll(".ginput_container_textarea");
+
+    growers.forEach((grower) => {
+        const textarea = grower.querySelector("textarea");
+        textarea.addEventListener("input", () => {
+            grower.dataset.replicatedValue = textarea.value;
+        });
+    });
+
+    // SVG animations – trigger when enetered into viewport
+    const observer = new IntersectionObserver(
+        entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('svg-animation');
+                    return;
+                }
+                // entry.target.classList.remove('svg-animation'); // redraw on scroll up / dopwn if required
+            });
+        },
+        {
+            root: null,
+            rootMargin: '0px',
+            threshold: 1
+        }
+    );
+
+    const targets = document.querySelectorAll('.animate-svg');
+    for (const target of targets) {
+        observer.observe(target);
+    }
+
+    // parallax / scroll speed for side-by-side images
+    var winScrollTop=0;
+
+    $.fn.is_on_screen = function(){
+        var win = $(window);
+        var viewport = {
+            top : win.scrollTop(),
+        };
+        viewport.bottom = viewport.top + win.height();
+
+        var bounds = this.offset();
+        bounds.bottom = bounds.top + this.outerHeight();
+
+        return (!(viewport.bottom < bounds.top || viewport.top > bounds.bottom));
+    };
+
+    function parallax() {
+        $('.section__image_side_by_side').each(function(){
+
+            if ($(this).is_on_screen()) {
+                var firstTop = $(this).offset().top;
+                var $span = $(this).find(".pbox");
+                var moveTop = (firstTop-winScrollTop)*-0.1 //speed;
+                $span.css("transform","translateY("+-moveTop+"px)");
+            }
+
+        });
+    }
+
+    $(window).scroll(function(e){
+        winScrollTop = $(this).scrollTop();
+        parallax();
+    });
+
+	// product filtering
+
+	// filter menu
+	$('ul.filter > li .nav').click(function(e){
+		e.preventDefault();
+		if ( $(this).parent().hasClass('open') ) {
+			$(this).parent().removeClass('open');
+		} else {
+			$('ul.filter li').removeClass('open');
+			$(this).parent().addClass('open');
+		}
+	});
+
+	// filter checkbox click
+	$(document).on('click', '.filter .options-set input[type="checkbox"], .pagination a', function(event) {
+		// update stats for selections
+		var numberOfChecked_group1 = $('[data-group="group-1"] input[type="checkbox"]:checked').length;
+		// var numberOfChecked_group2 = $('[data-group="group-2"] input[type="checkbox"]:checked').length;
+
+		// $('[data-group="group-1"]').parent().find('.selection span').html('' + numberOfChecked_group1 + " Selected" );
+		// $('[data-group="group-2"]').parent().find('.selection span').html('' + numberOfChecked_group2 + " Selected" );
+
+		// add selected state to parent filter
+		if ( numberOfChecked_group1 > 0 ) {
+			$('.filter-service').addClass('active');
+		} else {
+			$('.filter-service').removeClass('active');
+		}
+
+		// get required inputs for filters
+		if ($(this).data('type')) {
+			// clicked filter - get page
+            $(".filter .options-set input[type='checkbox']:checked").not(this).prop('checked', false); // clear other filters
+			var $page = $(this).data('page');
+            var numberOfCheckedFilters = $('[data-group="group-1"] input[type="checkbox"]:checked').length;
+            if ( numberOfCheckedFilters  > 0 ) {
+                editFilterInputs($('#filters-' + $(this).data('type')), $(this).data('id'));
+            } else {
+                editFilterInputs($('#filters-' + $(this).data('type')), '');
+            }
+		} else {
+			// clicked pagination
+			event.preventDefault();
+			var $page = parseInt($(this).attr('href').replace(/\D/g,''));
+		}
+		filterProducts($page);
+	});
+
+	function editFilterInputs(inputField, value) {
+		const newFilter = value.toString();
+        inputField.val(newFilter);
+	}
+
+	function filterProducts($page) {
+		const serviceId = $('#filters-service').val();
+		const page = $page;
+		const per_page = 12;
+
+		$.ajax({
+			type: 'POST',
+			url: '/wp-admin/admin-ajax.php',
+			dataType: 'json',
+			data: {
+				action: 'filter_products',
+				serviceId,
+				// designerIds,
+				per_page,
+				page,
+			},
+			beforeSend:function(xhr){
+				$('.loading').fadeIn();
+				$('#filter-results').fadeTo(500, 0);
+				document.querySelector('.section__products--list').scrollIntoView({
+					behavior: 'smooth' // move back to top to show something new loading
+				});
+			},
+			success: function(res) {
+				$('.loading').fadeOut();
+				$('#filter-results').html(res.html);
+				$('#filter-results').fadeTo(500, 1);
+				$('.acf-map').each(function(){
+					var map = initMap( $(this) );
+				});
+			},
+			error: function(err) {
+				console.error(err);
+			}
+		})
+	}
+
+	// clear / reset filters in a filter group
+	$(".clear-group").on("click", function(e) {
+		e.preventDefault();
+		var filters = $(this).parent().parent().find( $("input[type='checkbox']:checked" ));
+		filters.trigger('click');
+	});
+
+	// ACF Google Maps
+
+	/**
+     * initMap
+     *
+     * Renders a Google Map onto the selected jQuery element
+     *
+     * @date    22/10/19
+     * @since   5.8.6
+     *
+     * @param   jQuery $el The jQuery element.
+     * @return  object The map instance.
+     */
+	 function initMap( $el ) {
+
+        // Find marker elements within map.
+        var $markers = $el.find('.marker');
+
+        // Create gerenic map.
+        var mapArgs = {
+            zoom        : $el.data('zoom') || 16,
+            mapTypeId   : google.maps.MapTypeId.ROADMAP,
+            styles      : [
+                {
+                    "featureType": "water",
+                    "elementType": "geometry",
+                    "stylers": [
+                        {
+                            "color": "#e9e9e9"
+                        },
+                        {
+                            "lightness": 17
+                        }
+                    ]
+                },
+                {
+                    "featureType": "landscape",
+                    "elementType": "geometry",
+                    "stylers": [
+                        {
+                            "color": "#f5f5f5"
+                        },
+                        {
+                            "lightness": 20
+                        }
+                    ]
+                },
+                {
+                    "featureType": "road.highway",
+                    "elementType": "geometry.fill",
+                    "stylers": [
+                        {
+                            "color": "#ffffff"
+                        },
+                        {
+                            "lightness": 17
+                        }
+                    ]
+                },
+                {
+                    "featureType": "road.highway",
+                    "elementType": "geometry.stroke",
+                    "stylers": [
+                        {
+                            "color": "#ffffff"
+                        },
+                        {
+                            "lightness": 29
+                        },
+                        {
+                            "weight": 0.2
+                        }
+                    ]
+                },
+                {
+                    "featureType": "road.arterial",
+                    "elementType": "geometry",
+                    "stylers": [
+                        {
+                            "color": "#ffffff"
+                        },
+                        {
+                            "lightness": 18
+                        }
+                    ]
+                },
+                {
+                    "featureType": "road.local",
+                    "elementType": "geometry",
+                    "stylers": [
+                        {
+                            "color": "#ffffff"
+                        },
+                        {
+                            "lightness": 16
+                        }
+                    ]
+                },
+                {
+                    "featureType": "poi",
+                    "elementType": "geometry",
+                    "stylers": [
+                        {
+                            "color": "#f5f5f5"
+                        },
+                        {
+                            "lightness": 21
+                        }
+                    ]
+                },
+                {
+                    "featureType": "poi.park",
+                    "elementType": "geometry",
+                    "stylers": [
+                        {
+                            "color": "#dedede"
+                        },
+                        {
+                            "lightness": 21
+                        }
+                    ]
+                },
+                {
+                    "elementType": "labels.text.stroke",
+                    "stylers": [
+                        {
+                            "visibility": "on"
+                        },
+                        {
+                            "color": "#ffffff"
+                        },
+                        {
+                            "lightness": 16
+                        }
+                    ]
+                },
+                {
+                    "elementType": "labels.text.fill",
+                    "stylers": [
+                        {
+                            "saturation": 36
+                        },
+                        {
+                            "color": "#333333"
+                        },
+                        {
+                            "lightness": 40
+                        }
+                    ]
+                },
+                {
+                    "elementType": "labels.icon",
+                    "stylers": [
+                        {
+                            "visibility": "off"
+                        }
+                    ]
+                },
+                {
+                    "featureType": "transit",
+                    "elementType": "geometry",
+                    "stylers": [
+                        {
+                            "color": "#f2f2f2"
+                        },
+                        {
+                            "lightness": 19
+                        }
+                    ]
+                },
+                {
+                    "featureType": "administrative",
+                    "elementType": "geometry.fill",
+                    "stylers": [
+                        {
+                            "color": "#fefefe"
+                        },
+                        {
+                            "lightness": 20
+                        }
+                    ]
+                },
+                {
+                    "featureType": "administrative",
+                    "elementType": "geometry.stroke",
+                    "stylers": [
+                        {
+                            "color": "#fefefe"
+                        },
+                        {
+                            "lightness": 17
+                        },
+                        {
+                            "weight": 1.2
+                        }
+                    ]
+                }
+            ]
+        };
+        var map = new google.maps.Map( $el[0], mapArgs );
+
+        // Add markers.
+        map.markers = [];
+        $markers.each(function(){
+            initMarker( $(this), map );
+        });
+
+        // Center map based on markers.
+        centerMap( map );
+
+        // Return map instance.
+        return map;
+    }
+
+    /**
+     * initMarker
+     *
+     * Creates a marker for the given jQuery element and map.
+     *
+     * @date    22/10/19
+     * @since   5.8.6
+     *
+     * @param   jQuery $el The jQuery element.
+     * @param   object The map instance.
+     * @return  object The marker instance.
+     */
+    function initMarker( $marker, map ) {
+
+        // Get position from marker.
+        var lat = $marker.data('lat');
+        var lng = $marker.data('lng');
+        var latLng = {
+            lat: parseFloat( lat ),
+            lng: parseFloat( lng )
+        };
+
+        // Create marker instance.
+        // var marker = new google.maps.Marker({
+        // 	position : latLng,
+        // 	map: map
+        // });
+
+        // create custom marker
+        var marker = new google.maps.Marker({
+            position: latLng,
+            map:      map,
+            title:    'DSRU',
+            icon:     '/wp-content/themes/sonata/assets/images/icon_map-marker.svg'
+        });
+
+        // Append to reference for later use.
+        map.markers.push( marker );
+
+        // If marker contains HTML, add it to an infoWindow.
+        if( $marker.html() ){
+
+            // Create info window.
+            var infowindow = new google.maps.InfoWindow({
+                content: $marker.html()
+            });
+
+            // Show info window when marker is clicked.
+            google.maps.event.addListener(marker, 'click', function() {
+                infowindow.open( map, marker );
+            });
+        }
+    }
+
+    /**
+     * centerMap
+     *
+     * Centers the map showing all markers in view.
+     *
+     * @date    22/10/19
+     * @since   5.8.6
+     *
+     * @param   object The map instance.
+     * @return  void
+     */
+    function centerMap( map ) {
+
+        // Create map boundaries from all map markers.
+        var bounds = new google.maps.LatLngBounds();
+        map.markers.forEach(function( marker ){
+            bounds.extend({
+                lat: marker.position.lat(),
+                lng: marker.position.lng()
+            });
+        });
+
+        // Case: Single marker.
+        if( map.markers.length == 1 ){
+            map.setCenter( bounds.getCenter() );
+
+        // Case: Multiple markers.
+        } else{
+            map.fitBounds( bounds );
+        }
+    }
+
+    $(document).ready(function(){
+        // $('.acf-map').each(function(){
+        //     var map = initMap( $(this) );
+        // });
+    });
+
+})(jQuery, this);
